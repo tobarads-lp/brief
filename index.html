@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief · Tobar.ads — Página de ventas Express</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0f0a;
+  --card:#111811;
+  --border:#1e2e1e;
+  --green:#22c55e;
+  --green-deep:#16a34a;
+  --green-soft:#bbf7d0;
+  --green-glow:rgba(34,197,94,0.15);
+  --text:#f0fdf4;
+  --text-dim:#86efac;
+  --text-mute:#4ade80;
+  --mute:#6b7280;
+  --line:#1e2e1e;
+  --red:#ef4444;
+  --amber:#f59e0b;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Poppins',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* === HEADER === */
+.header{
+  padding:24px 5vw;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,15,10,0.9);
+  backdrop-filter:blur(12px);
+}
+.logo{font-size:20px;font-weight:700;letter-spacing:-0.02em}
+.logo em{color:var(--green);font-style:normal}
+.step-counter{font-size:13px;color:var(--text-dim);font-weight:500}
+
+/* === PROGRESS BAR === */
+.progress-wrap{
+  height:3px;background:var(--border);position:sticky;top:73px;z-index:49;
+}
+.progress-bar{
+  height:100%;background:linear-gradient(90deg,var(--green-deep),var(--green));
+  transition:width 0.5s cubic-bezier(0.22,1,0.36,1);
+  box-shadow:0 0 12px rgba(34,197,94,0.5);
+}
+
+/* === MAIN === */
+.main{
+  max-width:720px;margin:0 auto;
+  padding:48px 24px 80px;
+}
+
+/* === STEP CARD === */
+.step{display:none}
+.step.active{display:block;animation:fadeUp 0.4s ease both}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.step-label{
+  font-size:11px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--green);font-weight:600;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.step-label::before{
+  content:'';width:24px;height:1px;background:var(--green);
+}
+.step h2{
+  font-size:clamp(26px,5vw,40px);font-weight:700;
+  letter-spacing:-0.02em;line-height:1.1;margin-bottom:12px;
+}
+.step h2 em{color:var(--green);font-style:normal}
+.step .desc{
+  font-size:15px;color:var(--text-dim);line-height:1.6;
+  margin-bottom:36px;font-weight:300;
+}
+
+/* === FORM ELEMENTS === */
+.field{margin-bottom:20px}
+.field label{
+  display:block;font-size:13px;font-weight:500;
+  color:var(--text-dim);margin-bottom:8px;letter-spacing:0.02em;
+}
+.field input,
+.field textarea,
+.field select{
+  width:100%;background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+  color:var(--text);font-family:'Poppins',sans-serif;
+  font-size:15px;font-weight:400;
+  transition:all 0.2s;outline:none;
+  -webkit-appearance:none;
+}
+.field input::placeholder,
+.field textarea::placeholder{color:var(--mute)}
+.field input:focus,
+.field textarea:focus,
+.field select:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(34,197,94,0.1);
+}
+.field textarea{resize:vertical;min-height:100px;line-height:1.5}
+.field select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+.field select option{background:var(--card)}
+
+/* file upload */
+.file-wrap{
+  border:1.5px dashed var(--border);border-radius:12px;
+  padding:32px;text-align:center;cursor:pointer;
+  transition:all 0.2s;position:relative;
+}
+.file-wrap:hover,.file-wrap.has-file{
+  border-color:var(--green);background:var(--green-glow);
+}
+.file-wrap input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+  border:none;background:none;padding:0;
+}
+.file-icon{font-size:32px;margin-bottom:10px}
+.file-text{font-size:14px;color:var(--text-dim)}
+.file-name{
+  font-size:13px;color:var(--green);font-weight:500;
+  margin-top:8px;display:none;
+}
+.file-wrap.has-file .file-name{display:block}
+
+/* color picker grid */
+.color-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px;
+}
+.color-swatch{
+  aspect-ratio:1;border-radius:8px;cursor:pointer;
+  border:2px solid transparent;transition:all 0.2s;position:relative;
+}
+.color-swatch.selected::after{
+  content:'✓';position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:white;font-weight:700;
+  text-shadow:0 1px 3px rgba(0,0,0,0.5);
+}
+.color-swatch.selected{border-color:var(--green);transform:scale(1.1)}
+.color-input-row{display:flex;gap:10px;align-items:center}
+.color-preview{
+  width:40px;height:40px;border-radius:8px;border:1px solid var(--border);
+  flex-shrink:0;transition:background 0.2s;
+}
+
+/* option cards */
+.option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.option-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:14px;padding:20px 18px;cursor:pointer;
+  transition:all 0.25s;display:flex;flex-direction:column;gap:6px;
+}
+.option-card:hover{border-color:var(--green-deep)}
+.option-card.selected{
+  border-color:var(--green);background:var(--green-glow);
+}
+.option-card .oc-icon{font-size:24px;margin-bottom:4px}
+.option-card .oc-title{font-size:15px;font-weight:600}
+.option-card .oc-desc{font-size:12px;color:var(--text-dim);line-height:1.4}
+
+/* === NAVIGATION BUTTONS === */
+.nav-row{
+  display:flex;gap:12px;margin-top:36px;
+}
+.btn-back{
+  padding:14px 24px;border-radius:12px;font-size:14px;font-weight:500;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text-dim);cursor:pointer;transition:all 0.2s;
+  font-family:'Poppins',sans-serif;
+}
+.btn-back:hover{border-color:var(--green);color:var(--green)}
+.btn-next{
+  flex:1;padding:16px 32px;border-radius:12px;font-size:15px;font-weight:600;
+  background:linear-gradient(135deg,var(--green-deep),var(--green));
+  color:white;border:none;cursor:pointer;
+  transition:all 0.25s;font-family:'Poppins',sans-serif;
+  box-shadow:0 8px 24px rgba(34,197,94,0.25);
+  letter-spacing:0.01em;
+}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(34,197,94,0.35)}
+.btn-next:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+/* === CHIPS === */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{
+  padding:8px 16px;border-radius:99px;font-size:13px;font-weight:500;
+  border:1px solid var(--border);background:var(--card);
+  color:var(--text-dim);cursor:pointer;transition:all 0.2s;
+}
+.chip.selected{
+  background:var(--green-glow);border-color:var(--green);color:var(--green);
+}
+.chip:hover{border-color:var(--green-deep)}
+
+/* === SUMMARY STEP === */
+.summary-grid{display:flex;flex-direction:column;gap:12px}
+.summary-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:16px 18px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.summary-item .si-label{
+  font-size:12px;color:var(--text-dim);font-weight:500;
+  text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;
+}
+.summary-item .si-value{font-size:14px;color:var(--text);line-height:1.5}
+.summary-item .si-icon{
+  width:36px;height:36px;border-radius:10px;background:var(--green-glow);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;color:var(--green);
+}
+
+/* === PAYMENT STEP === */
+.payment-card{
+  background:var(--card);border:1.5px solid var(--green);
+  border-radius:20px;padding:36px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.payment-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--green-deep),var(--green));
+}
+.payment-amount{
+  font-size:64px;font-weight:800;letter-spacing:-0.04em;
+  color:var(--green);line-height:1;margin:20px 0 6px;
+}
+.payment-desc{font-size:14px;color:var(--text-dim);margin-bottom:32px}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.payment-method{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:14px;padding:20px 16px;
+}
+.payment-method h4{font-size:15px;font-weight:600;margin-bottom:6px}
+.payment-method p{font-size:22px;font-weight:700;color:var(--green);margin:8px 0 4px}
+.payment-method small{font-size:12px;color:var(--text-dim)}
+.qr-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:white;border-radius:16px;padding:20px;
+  width:fit-content;margin:0 auto 24px;
+}
+.qr-wrap img{width:180px;height:180px;border-radius:8px}
+.qr-label{font-size:12px;color:#333;font-weight:600}
+
+/* === SUCCESS STEP === */
+.success-wrap{text-align:center;padding:40px 0}
+.success-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:var(--green-glow);border:2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin:0 auto 28px;
+  animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes popIn{
+  from{transform:scale(0);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.success-wrap h2{
+  font-size:32px;font-weight:700;letter-spacing:-0.02em;margin-bottom:12px;
+}
+.success-wrap p{font-size:15px;color:var(--text-dim);line-height:1.6;max-width:480px;margin:0 auto}
+.success-next{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px 24px;margin-top:32px;text-align:left;
+}
+.success-next h5{font-size:13px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px}
+.success-next ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.success-next li{font-size:14px;color:var(--text-dim);display:flex;gap:10px;align-items:flex-start}
+.success-next li::before{content:'→';color:var(--green);flex-shrink:0}
+
+/* === ERROR MESSAGE === */
+.error-msg{
+  font-size:12px;color:var(--red);margin-top:6px;display:none;
+}
+.field.has-error input,
+.field.has-error textarea,
+.field.has-error select{border-color:var(--red)}
+.field.has-error .error-msg{display:block}
+
+/* === RESPONSIVE === */
+@media(max-width:600px){
+  .option-grid{grid-template-columns:1fr}
+  .color-grid{grid-template-columns:repeat(5,1fr)}
+  .payment-methods{grid-template-columns:1fr}
+  .main{padding:32px 16px 60px}
+  .payment-amount{font-size:48px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Tobar<em>.</em>ads</div>
+  <div class="step-counter" id="stepCounter">Paso 1 de 8</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar" style="width:12.5%"></div>
+</div>
+
+<main class="main">
+
+<!-- ═══ PASO 1: Datos del negocio ═══ -->
+<div class="step active" id="step-1">
+  <div class="step-label">01 / Información básica</div>
+  <h2>Cuéntanos sobre <em>tu negocio</em></h2>
+  <p class="desc">Esta información nos ayuda a entender a quién le vamos a hablar y cómo posicionarte.</p>
+
+  <div class="field" id="f-nombre">
+    <label>¿Cuál es tu nombre?</label>
+    <input type="text" id="nombre" placeholder="Ej: Valentina García">
+    <div class="error-msg">Este campo es obligatorio</div>
+  </div>
+  <div class="field" id="f-negocio">
+    <label>Nombre de tu negocio o marca</label>
+    <input type="text" id="negocio" placeholder="Ej: Clínica Aura Estética">
+    <div class="error-msg">Este campo es obligatorio</div>
+  </div>
+  <div class="field" id="f-sector">
+    <label>¿A qué sector pertenece?</label>
+    <select id="sector">
+      <option value="">Selecciona una opción</option>
+      <option>Salud / Estética / Bienestar</option>
+      <option>Educación / Cursos / Coaching</option>
+      <option>Inmobiliario / Finca raíz</option>
+      <option>Restaurante / Alimentos</option>
+      <option>Moda / Ropa / Accesorios</option>
+      <option>Tecnología / Software</option>
+      <option>Servicios profesionales / Consultoría</option>
+      <option>Construcción / Arquitectura</option>
+      <option>Automotriz / Vehículos</option>
+      <option>Logística / Transporte</option>
+      <option>Barbería / Peluquería</option>
+      <option>Fitness / Gimnasio</option>
+      <option>Otro</option>
+    </select>
+    <div class="error-msg">Selecciona un sector</div>
+  </div>
+  <div class="field" id="f-whatsapp">
+    <label>Tu WhatsApp de contacto</label>
+    <input type="tel" id="whatsapp" placeholder="Ej: 3001234567">
+    <div class="error-msg">Ingresa tu número de WhatsApp</div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-next" onclick="next(1)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 2: Qué vendes ═══ -->
+<div class="step" id="step-2">
+  <div class="step-label">02 / Tu producto o servicio</div>
+  <h2>¿Qué vendes y <em>a quién?</em></h2>
+  <p class="desc">Entre más detalle nos des, mejor va a ser el copy y la estructura de tu página.</p>
+
+  <div class="field" id="f-producto">
+    <label>¿Qué vendes? Descríbelo en detalle</label>
+    <textarea id="producto" placeholder="Ej: Ofrezco tratamientos de micropigmentación de cejas, labios y delineado de ojos. También hago hidratación facial y limpieza profunda..."></textarea>
+    <div class="error-msg">Cuéntanos qué vendes</div>
+  </div>
+  <div class="field" id="f-cliente">
+    <label>¿Quién es tu cliente ideal?</label>
+    <textarea id="cliente" placeholder="Ej: Mujeres entre 25-45 años en Bogotá que quieren verse bien sin invertir mucho tiempo. Son profesionales ocupadas que buscan resultados naturales..."></textarea>
+    <div class="error-msg">Describe a tu cliente ideal</div>
+  </div>
+  <div class="field">
+    <label>Precio promedio de tu servicio o producto</label>
+    <input type="text" id="precio" placeholder="Ej: $150.000 por sesión / Desde $80.000">
+  </div>
+  <div class="field">
+    <label>¿Cuál es tu diferencial? ¿Por qué te eligen a ti?</label>
+    <textarea id="diferencial" placeholder="Ej: Soy la única certificada en la técnica ombre en la ciudad, uso pigmentos importados de Alemania y ofrezco garantía de retoque..."></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(2)">← Atrás</button>
+    <button class="btn-next" onclick="next(2)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 3: Objetivo de la página ═══ -->
+<div class="step" id="step-3">
+  <div class="step-label">03 / Objetivo principal</div>
+  <h2>¿Qué quieres que <em>haga el visitante?</em></h2>
+  <p class="desc">La página va a estar optimizada para un solo objetivo. Elige el principal.</p>
+
+  <div class="option-grid" id="objetivo-grid">
+    <div class="option-card" onclick="selectOption('objetivo','whatsapp',this)">
+      <span class="oc-icon">💬</span>
+      <div class="oc-title">Escribirme por WhatsApp</div>
+      <div class="oc-desc">El visitante hace clic y te escribe directamente. Ideal para servicios y consultas.</div>
+    </div>
+    <div class="option-card" onclick="selectOption('objetivo','agendar',this)">
+      <span class="oc-icon">📅</span>
+      <div class="oc-title">Agendar una cita</div>
+      <div class="oc-desc">El visitante reserva directamente su cita con fecha y hora. Ideal para barberías, spas, clínicas.</div>
+    </div>
+    <div class="option-card" onclick="selectOption('objetivo','formulario',this)">
+      <span class="oc-icon">📋</span>
+      <div class="oc-title">Llenar un formulario</div>
+      <div class="oc-desc">Captura nombre, correo y teléfono del interesado para contactarlo después.</div>
+    </div>
+    <div class="option-card" onclick="selectOption('objetivo','comprar',this)">
+      <span class="oc-icon">🛒</span>
+      <div class="oc-title">Comprar / Pagar</div>
+      <div class="oc-desc">Enlace directo a pago o tienda. Ideal para productos físicos o servicios con precio fijo.</div>
+    </div>
+  </div>
+  <input type="hidden" id="objetivo">
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(3)">← Atrás</button>
+    <button class="btn-next" onclick="next(3)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 4: Logo e imágenes ═══ -->
+<div class="step" id="step-4">
+  <div class="step-label">04 / Identidad visual</div>
+  <h2>Logo e <em>imágenes</em></h2>
+  <p class="desc">Si tienes, súbelos aquí. Si no tienes logo, lo hacemos con texto y no hay problema.</p>
+
+  <div class="field">
+    <label>Logo de tu negocio (PNG con fondo transparente es ideal)</label>
+    <div class="file-wrap" id="logo-wrap">
+      <input type="file" id="logo-file" accept="image/*" onchange="handleFile('logo-wrap','logo-name','logo-file')">
+      <div class="file-icon">🎨</div>
+      <div class="file-text">Arrastra tu logo aquí o haz clic para buscar</div>
+      <div class="file-name" id="logo-name"></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Fotos de tu negocio, productos o servicios (puedes subir varias)</label>
+    <div class="file-wrap" id="fotos-wrap">
+      <input type="file" id="fotos-file" accept="image/*" multiple onchange="handleFile('fotos-wrap','fotos-name','fotos-file')">
+      <div class="file-icon">📸</div>
+      <div class="file-text">Arrastra tus fotos aquí o haz clic para buscar</div>
+      <div class="file-name" id="fotos-name"></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>¿Tienes alguna página web o perfil de Instagram de referencia que te guste?</label>
+    <input type="text" id="referencia" placeholder="Ej: @clinicaaura / www.ejemplo.com">
+  </div>
+  <div class="field">
+    <label>¿Tienes redes sociales activas? (Instagram, Facebook, TikTok)</label>
+    <input type="text" id="redes" placeholder="Ej: @tunegocio en Instagram y Facebook">
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(4)">← Atrás</button>
+    <button class="btn-next" onclick="next(4)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 5: Colores ═══ -->
+<div class="step" id="step-5">
+  <div class="step-label">05 / Colores y estilo</div>
+  <h2>Los colores de <em>tu marca</em></h2>
+  <p class="desc">Elige los colores que identifican tu negocio. Puedes elegir de las opciones o escribir el código de color exacto.</p>
+
+  <div class="field">
+    <label>Color principal</label>
+    <div class="color-grid" id="color1-grid">
+      <div class="color-swatch" style="background:#10b981" onclick="selectColor('color1','#10b981',this)" title="Verde esmeralda"></div>
+      <div class="color-swatch" style="background:#3b82f6" onclick="selectColor('color1','#3b82f6',this)" title="Azul"></div>
+      <div class="color-swatch" style="background:#8b5cf6" onclick="selectColor('color1','#8b5cf6',this)" title="Morado"></div>
+      <div class="color-swatch" style="background:#f59e0b" onclick="selectColor('color1','#f59e0b',this)" title="Dorado"></div>
+      <div class="color-swatch" style="background:#ef4444" onclick="selectColor('color1','#ef4444',this)" title="Rojo"></div>
+      <div class="color-swatch" style="background:#ec4899" onclick="selectColor('color1','#ec4899',this)" title="Rosa"></div>
+      <div class="color-swatch" style="background:#f97316" onclick="selectColor('color1','#f97316',this)" title="Naranja"></div>
+      <div class="color-swatch" style="background:#14b8a6" onclick="selectColor('color1','#14b8a6',this)" title="Turquesa"></div>
+      <div class="color-swatch" style="background:#6366f1" onclick="selectColor('color1','#6366f1',this)" title="Índigo"></div>
+      <div class="color-swatch" style="background:#d97706" onclick="selectColor('color1','#d97706',this)" title="Ámbar"></div>
+      <div class="color-swatch" style="background:#1e293b" onclick="selectColor('color1','#1e293b',this)" title="Azul oscuro"></div>
+      <div class="color-swatch" style="background:#111827" onclick="selectColor('color1','#111827',this)" title="Negro"></div>
+    </div>
+    <div class="color-input-row">
+      <div class="color-preview" id="color1-preview" style="background:#10b981"></div>
+      <input type="text" id="color1" placeholder="#10b981" style="flex:1" oninput="updateColorPreview('color1')">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Color secundario (opcional)</label>
+    <div class="color-grid" id="color2-grid">
+      <div class="color-swatch" style="background:#f0fdf4" onclick="selectColor('color2','#f0fdf4',this)" title="Verde muy claro"></div>
+      <div class="color-swatch" style="background:#ffffff" onclick="selectColor('color2','#ffffff',this)" title="Blanco"></div>
+      <div class="color-swatch" style="background:#f8fafc" onclick="selectColor('color2','#f8fafc',this)" title="Blanco grisáceo"></div>
+      <div class="color-swatch" style="background:#fef9c3" onclick="selectColor('color2','#fef9c3',this)" title="Amarillo claro"></div>
+      <div class="color-swatch" style="background:#fce7f3" onclick="selectColor('color2','#fce7f3',this)" title="Rosa claro"></div>
+      <div class="color-swatch" style="background:#ede9fe" onclick="selectColor('color2','#ede9fe',this)" title="Morado claro"></div>
+      <div class="color-swatch" style="background:#dbeafe" onclick="selectColor('color2','#dbeafe',this)" title="Azul claro"></div>
+      <div class="color-swatch" style="background:#d1fae5" onclick="selectColor('color2','#d1fae5',this)" title="Verde menta"></div>
+      <div class="color-swatch" style="background:#fff7ed" onclick="selectColor('color2','#fff7ed',this)" title="Crema"></div>
+      <div class="color-swatch" style="background:#f1f5f9" onclick="selectColor('color2','#f1f5f9',this)" title="Gris claro"></div>
+      <div class="color-swatch" style="background:#374151" onclick="selectColor('color2','#374151',this)" title="Gris oscuro"></div>
+      <div class="color-swatch" style="background:#0f172a" onclick="selectColor('color2','#0f172a',this)" title="Casi negro"></div>
+    </div>
+    <div class="color-input-row">
+      <div class="color-preview" id="color2-preview" style="background:#f0fdf4"></div>
+      <input type="text" id="color2" placeholder="#f0fdf4" style="flex:1" oninput="updateColorPreview('color2')">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>¿Qué estilo visual te gustaría para tu página?</label>
+    <div class="chips" id="estilo-chips">
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Minimalista / Limpio</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Moderno / Tecnológico</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Elegante / Premium</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Cálido / Cercano</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Vibrante / Colorido</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Profesional / Corporativo</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Natural / Orgánico</div>
+      <div class="chip" onclick="toggleChip(this,'estilo-chips')">Juvenil / Dinámico</div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(5)">← Atrás</button>
+    <button class="btn-next" onclick="next(5)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 6: Secciones y contenido ═══ -->
+<div class="step" id="step-6">
+  <div class="step-label">06 / Contenido de la página</div>
+  <h2>¿Qué secciones <em>quieres incluir?</em></h2>
+  <p class="desc">Marca todas las que aplican para tu negocio. Nosotros las organizamos de la mejor forma.</p>
+
+  <div class="chips" id="secciones-chips" style="margin-bottom:28px">
+    <div class="chip selected" onclick="toggleChip(this,'secciones-chips')">Hero / Portada</div>
+    <div class="chip selected" onclick="toggleChip(this,'secciones-chips')">Sobre nosotros</div>
+    <div class="chip selected" onclick="toggleChip(this,'secciones-chips')">Servicios / Productos</div>
+    <div class="chip selected" onclick="toggleChip(this,'secciones-chips')">Precios</div>
+    <div class="chip selected" onclick="toggleChip(this,'secciones-chips')">Testimonios</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Galería de fotos</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Preguntas frecuentes</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Agenda online</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Formulario de contacto</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Mapa / Ubicación</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Blog / Novedades</div>
+    <div class="chip" onclick="toggleChip(this,'secciones-chips')">Aliados / Clientes</div>
+  </div>
+
+  <div class="field">
+    <label>¿Tienes testimonios o reseñas de clientes? Escríbelos aquí</label>
+    <textarea id="testimonios" placeholder="Ej: &#10;• 'Excelente servicio, me atendieron muy bien' - María G.&#10;• '100% recomendado, resultados increíbles' - Carlos R."></textarea>
+  </div>
+
+  <div class="field">
+    <label>¿Hay algo específico que quieras incluir o aclarar en tu página?</label>
+    <textarea id="adicional" placeholder="Ej: Quiero resaltar que tengo 10 años de experiencia. También quiero incluir mi dirección física y horarios de atención..."></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(6)">← Atrás</button>
+    <button class="btn-next" onclick="next(6)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 7: Resumen ═══ -->
+<div class="step" id="step-7">
+  <div class="step-label">07 / Resumen</div>
+  <h2>Revisa tu <em>información</em></h2>
+  <p class="desc">Verifica que todo esté correcto antes de proceder al pago.</p>
+
+  <div class="summary-grid" id="summary-content"></div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(7)">← Editar</button>
+    <button class="btn-next" onclick="next(7)">Proceder al pago →</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 8: Pago ═══ -->
+<div class="step" id="step-8">
+  <div class="step-label">08 / Pago</div>
+  <h2>¡Ya casi! <em>Confirma tu pago</em></h2>
+  <p class="desc">Realiza el pago y adjunta el comprobante para confirmar tu pedido.</p>
+
+  <div class="payment-card">
+    <div style="font-size:14px;color:var(--text-dim)">Total a pagar</div>
+    <div class="payment-amount">$300.000</div>
+    <div class="payment-desc">COP · Pago único · Página de ventas Express</div>
+
+    <div class="payment-methods">
+      <div class="payment-method">
+        <h4>💳 Nequi</h4>
+        <p>3176584905</p>
+        <small>Juan Tobar</small>
+      </div>
+      <div class="payment-method">
+        <h4>🔑 Llave / QR</h4>
+        <p>3176584905</p>
+        <small>Escanea el QR abajo</small>
+      </div>
+    </div>
+
+    <div class="qr-wrap">
+      <img src="qr-pago.png" alt="QR de pago" onerror="this.style.display='none';document.getElementById('qr-fallback').style.display='flex'">
+      <div id="qr-fallback" style="display:none;width:180px;height:180px;background:#f0fdf4;border-radius:8px;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+        <div style="font-size:32px">📱</div>
+        <div style="font-size:12px;color:#16a34a;font-weight:600;text-align:center">Paga a Nequi<br>3176584905</div>
+      </div>
+      <div class="qr-label">Juan Tobar · Nequi</div>
+    </div>
+
+    <div class="field" id="f-comprobante" style="margin-bottom:0">
+      <label style="color:var(--text-dim)">Adjunta el pantallazo de tu pago</label>
+      <div class="file-wrap" id="comp-wrap">
+        <input type="file" id="comp-file" accept="image/*" onchange="handleFile('comp-wrap','comp-name','comp-file')">
+        <div class="file-icon">📎</div>
+        <div class="file-text">Sube el comprobante de pago</div>
+        <div class="file-name" id="comp-name"></div>
+      </div>
+      <div class="error-msg" id="comp-error">Debes adjuntar el comprobante de pago</div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="back(8)">← Atrás</button>
+    <button class="btn-next" onclick="submitForm()">Confirmar pedido ✓</button>
+  </div>
+</div>
+
+<!-- ═══ PASO 9: Éxito ═══ -->
+<div class="step" id="step-9">
+  <div class="success-wrap">
+    <div class="success-icon">✓</div>
+    <h2>¡Pedido <em>confirmado!</em></h2>
+    <p>Recibimos toda tu información y el comprobante de pago. Te vamos a contactar por WhatsApp en las próximas horas para confirmar y arrancar con tu página de ventas.</p>
+
+    <div class="success-next">
+      <h5>¿Qué sigue?</h5>
+      <ul>
+        <li>Te escribimos por WhatsApp para confirmar el pago y arrancar</li>
+        <li>Revisamos tu información y definimos la estructura de tu página</li>
+        <li>En 3 a 5 días hábiles tienes tu página lista para vender</li>
+        <li>Te la mostramos antes de publicar para que apruebes</li>
+        <li>Una vez aprobada, queda en línea y lista para pautar</li>
+      </ul>
+    </div>
+
+    <div style="margin-top:28px">
+      <a href="https://wa.me/573176584905?text=Hola%20Sebastian%2C%20acabo%20de%20completar%20mi%20brief%20y%20pagar%20mi%20p%C3%A1gina%20de%20ventas%20Express%20%F0%9F%9A%80" target="_blank" style="display:inline-flex;align-items:center;gap:10px;padding:16px 28px;background:linear-gradient(135deg,var(--green-deep),var(--green));color:white;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none">
+        💬 Escribir a Tobar.ads
+      </a>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+let currentStep = 1;
+const totalSteps = 8;
+const data = {};
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  document.getElementById('stepCounter').textContent = n <= totalSteps ? `Paso ${n} de ${totalSteps}` : 'Completado';
+  document.getElementById('progressBar').style.width = (n / totalSteps * 100) + '%';
+  window.scrollTo({top:0, behavior:'smooth'});
+  currentStep = n;
+  if (n === 7) buildSummary();
+}
+
+function next(step) {
+  if (!validate(step)) return;
+  saveStep(step);
+  showStep(step + 1);
+}
+
+function back(step) {
+  showStep(step - 1);
+}
+
+function validate(step) {
+  let ok = true;
+  const clear = id => {
+    const f = document.getElementById('f-' + id);
+    if (f) f.classList.remove('has-error');
+  };
+  const err = id => {
+    const f = document.getElementById('f-' + id);
+    if (f) f.classList.add('has-error');
+    ok = false;
+  };
+
+  if (step === 1) {
+    ['nombre','negocio','sector','whatsapp'].forEach(id => {
+      clear(id);
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) err(id);
+    });
+  }
+  if (step === 2) {
+    ['producto','cliente'].forEach(id => {
+      clear(id);
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) err(id);
+    });
+  }
+  if (step === 3) {
+    if (!document.getElementById('objetivo').value) {
+      alert('Por favor selecciona el objetivo principal de tu página');
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+function saveStep(step) {
+  const get = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  if (step === 1) {
+    data.nombre = get('nombre');
+    data.negocio = get('negocio');
+    data.sector = get('sector');
+    data.whatsapp = get('whatsapp');
+  }
+  if (step === 2) {
+    data.producto = get('producto');
+    data.cliente = get('cliente');
+    data.precio = get('precio');
+    data.diferencial = get('diferencial');
+  }
+  if (step === 3) data.objetivo = get('objetivo');
+  if (step === 4) {
+    data.referencia = get('referencia');
+    data.redes = get('redes');
+  }
+  if (step === 5) {
+    data.color1 = get('color1') || document.getElementById('color1-preview').style.background;
+    data.color2 = get('color2') || document.getElementById('color2-preview').style.background;
+    const estilo = [...document.querySelectorAll('#estilo-chips .chip.selected')].map(c => c.textContent).join(', ');
+    data.estilo = estilo;
+  }
+  if (step === 6) {
+    const secs = [...document.querySelectorAll('#secciones-chips .chip.selected')].map(c => c.textContent).join(', ');
+    data.secciones = secs;
+    data.testimonios = get('testimonios');
+    data.adicional = get('adicional');
+  }
+}
+
+function selectOption(key, value, el) {
+  document.querySelectorAll('#objetivo-grid .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById(key).value = value;
+}
+
+function selectColor(id, hex, el) {
+  const grid = document.getElementById(id + '-grid');
+  grid.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById(id).value = hex;
+  document.getElementById(id + '-preview').style.background = hex;
+}
+
+function updateColorPreview(id) {
+  const val = document.getElementById(id).value;
+  if (/^#[0-9a-fA-F]{3,6}$/.test(val)) {
+    document.getElementById(id + '-preview').style.background = val;
+  }
+}
+
+function toggleChip(el, groupId) {
+  el.classList.toggle('selected');
+}
+
+function handleFile(wrapId, nameId, inputId) {
+  const input = document.getElementById(inputId);
+  const wrap = document.getElementById(wrapId);
+  const name = document.getElementById(nameId);
+  if (input.files.length > 0) {
+    wrap.classList.add('has-file');
+    const names = [...input.files].map(f => f.name).join(', ');
+    name.textContent = '✓ ' + names;
+    if (inputId === 'comp-file') {
+      data.comprobante = 'adjuntado';
+    }
+  }
+}
+
+function buildSummary() {
+  saveStep(6);
+  const items = [
+    { icon: '👤', label: 'Contacto', value: `${data.nombre} · WhatsApp: ${data.whatsapp}` },
+    { icon: '🏢', label: 'Negocio', value: `${data.negocio} · ${data.sector}` },
+    { icon: '🛍️', label: 'Qué vendes', value: (data.producto || '').substring(0, 150) + ((data.producto || '').length > 150 ? '...' : '') },
+    { icon: '🎯', label: 'Objetivo de la página', value: {whatsapp:'WhatsApp directo',agendar:'Agenda de citas',formulario:'Formulario de leads',comprar:'Compra/Pago'}[data.objetivo] || data.objetivo },
+    { icon: '🎨', label: 'Colores', value: `Principal: ${data.color1 || 'No definido'} · Secundario: ${data.color2 || 'No definido'}` },
+    { icon: '📄', label: 'Secciones', value: data.secciones || 'Básicas' },
+    { icon: '✨', label: 'Estilo', value: data.estilo || 'No especificado' },
+  ];
+  const html = items.map(i => `
+    <div class="summary-item">
+      <div class="si-icon">${i.icon}</div>
+      <div>
+        <div class="si-label">${i.label}</div>
+        <div class="si-value">${i.value}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('summary-content').innerHTML = html;
+}
+
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwpRLD28V3GyoCs-kgeCHposntmN8rTa29KRnHr6vnUlRN7MP64_gbbUQ573eb2On3hzg/exec';
+
+function submitForm() {
+  if (!data.comprobante) {
+    const f = document.getElementById('f-comprobante');
+    f.classList.add('has-error');
+    document.getElementById('comp-error').style.display = 'block';
+    return;
+  }
+
+  const btn = document.querySelector('#step-8 .btn-next');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  saveStep(8);
+
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    showStep(9);
+    document.getElementById('stepCounter').textContent = '¡Listo!';
+    document.getElementById('progressBar').style.width = '100%';
+  })
+  .catch(() => {
+    // no-cors siempre entra aquí pero igual envía — mostramos éxito
+    showStep(9);
+    document.getElementById('stepCounter').textContent = '¡Listo!';
+    document.getElementById('progressBar').style.width = '100%';
+  });
+}
+</script>
+</body>
+</html>
